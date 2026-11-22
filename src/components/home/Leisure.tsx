@@ -31,13 +31,13 @@ export default function Leisure() {
           </p>
         </div>
 
-        {/* Areas */}
-        <div className="mt-6 grid gap-4 sm:mt-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+        {/* Areas: a swipe row on phones, a grid from tablet up */}
+        <div className="-mx-5 mt-6 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:mt-8 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 lg:gap-5">
           {leisureAreas.map((area) => (
             <article
               key={area.id}
               id={area.id}
-              className="group flex scroll-mt-24 flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/3 transition-colors duration-300 hover:border-(--accent)/40"
+              className="group flex w-[78%] shrink-0 snap-start scroll-mt-24 flex-col overflow-hidden rounded-2xl sm:w-auto border border-white/10 bg-white/3 transition-colors duration-300 hover:border-(--accent)/40"
             >
               <Link
                 href={area.cta.href}

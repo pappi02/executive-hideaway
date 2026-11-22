@@ -8,6 +8,8 @@ const clips = [
     poster: "/videos/hideaway-evening-arrival-poster.webp",
     title: "Arriving",
     caption: "The house and parking, lit up for the evening.",
+    // Lead tile: large on every screen size.
+    tile: "col-span-2 aspect-video lg:row-span-2 lg:aspect-auto",
   },
   {
     id: "entrance",
@@ -15,6 +17,7 @@ const clips = [
     poster: "/videos/hideaway-evening-entrance-poster.webp",
     title: "The way in",
     caption: "Through the front door and into the warm light.",
+    tile: "aspect-4/3 lg:aspect-auto",
   },
   {
     id: "veranda",
@@ -22,6 +25,7 @@ const clips = [
     poster: "/videos/hideaway-evening-veranda-lights-poster.webp",
     title: "The veranda",
     caption: "Lit up in pink as the evening comes in.",
+    tile: "aspect-4/3 lg:aspect-auto",
   },
   {
     id: "garden",
@@ -29,10 +33,14 @@ const clips = [
     poster: "/videos/hideaway-garden-pan-poster.webp",
     title: "The garden",
     caption: "Green lawn, tall trees and room to breathe.",
+    tile: "col-span-2 aspect-[2/1] lg:aspect-auto",
   },
 ];
 
-/** "Take a look around": a strip of short, silent venue clips on the homepage. */
+/**
+ * "Take a look around": short, silent venue clips on the homepage, laid out as
+ * one lead clip with three smaller ones around it, captions over the footage.
+ */
 export default function LookAround() {
   return (
     <section
@@ -63,25 +71,34 @@ export default function LookAround() {
           </p>
         </div>
 
-        <div className="mt-6 grid gap-4 sm:mt-8 sm:grid-cols-2 lg:gap-5">
-          {clips.map((clip) => (
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4 lg:h-[34rem] lg:grid-cols-4 lg:grid-rows-2">
+          {clips.map((clip, index) => (
             <figure
               key={clip.id}
-              className="overflow-hidden rounded-2xl border border-white/10 bg-white/3"
+              className={`group relative overflow-hidden rounded-2xl bg-white/5 ${clip.tile}`}
             >
-              <div className="relative aspect-video bg-white/5">
-                <LoopVideo
-                  src={clip.src}
-                  poster={clip.poster}
-                  label={`${clip.title}: ${clip.caption}`}
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-              </div>
-              <figcaption className="flex items-baseline gap-3 px-4 py-3 sm:px-5">
-                <span className="text-base font-light tracking-[-0.01em] sm:text-lg">
+              <LoopVideo
+                src={clip.src}
+                poster={clip.poster}
+                label={`${clip.title}: ${clip.caption}`}
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/70 via-black/0 to-black/0" />
+              <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 p-3 sm:p-4 lg:p-5">
+                <span
+                  className={`block font-light tracking-[-0.01em] ${
+                    index === 0 ? "text-xl sm:text-2xl" : "text-base sm:text-lg"
+                  }`}
+                >
                   {clip.title}
                 </span>
-                <span className="text-sm text-white/50">{clip.caption}</span>
+                <span
+                  className={`mt-0.5 text-[13px] leading-5 text-white/70 ${
+                    index === 0 || index === 3 ? "block" : "hidden sm:block"
+                  }`}
+                >
+                  {clip.caption}
+                </span>
               </figcaption>
             </figure>
           ))}
