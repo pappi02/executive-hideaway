@@ -4,7 +4,17 @@ import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, MessageCircle, Phone } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import LoopVideo from "@/components/home/LoopVideo";
 import { comingSoonGames, games } from "@/data/leisure";
+
+/** Short, silent gameplay clips filmed at the resort (owner's footage, November 2026). */
+const gameplayClips = [
+  { name: "games-badminton-rally-2", title: "Badminton on the lawn", label: "A badminton rally on the garden lawn, guests watching from the veranda.", portrait: false },
+  { name: "games-darts-throw-1", title: "Darts", label: "A player throwing darts at the board on the wall.", portrait: true },
+  { name: "games-darts-board-closeup", title: "On the board", label: "Close-up of darts landing in the board.", portrait: true },
+  { name: "games-badminton-rally-1", title: "A rally", label: "Two players in a badminton rally on the lawn.", portrait: false },
+  { name: "games-darts-pulling-darts", title: "Next round", label: "A player pulling the darts out of the board.", portrait: true },
+];
 import { buildMetadata } from "@/lib/seo";
 import { businessContact } from "@/lib/site-config";
 
@@ -124,6 +134,39 @@ export default function GamesPage() {
                 </article>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* Gameplay clips */}
+        <section
+          id="in-play"
+          aria-labelledby="in-play-title"
+          className="scroll-mt-20 border-t border-black/10 bg-[#f3efe6] px-5 py-8 text-[#0b0b0a] sm:px-8 sm:py-14 lg:px-10 lg:py-16"
+        >
+          <div className="mx-auto max-w-7xl">
+            <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-[#80683c]">
+              <span className="h-px w-8 bg-[#80683c]" />
+              Filmed at the resort
+            </p>
+            <h2 id="in-play-title" className="mt-3 text-3xl font-light leading-[1.05] tracking-[-0.035em] sm:text-4xl">
+              See it in play.
+            </h2>
+
+            <ul className="mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 sm:mt-8 sm:gap-4">
+              {gameplayClips.map((clip) => (
+                <li key={clip.name} className="shrink-0 snap-start">
+                  <figure>
+                    <LoopVideo
+                      src={`/videos/${clip.name}.mp4`}
+                      poster={`/videos/${clip.name}-poster.webp`}
+                      label={clip.label}
+                      className={`block h-[clamp(15rem,52vw,22rem)] rounded-2xl bg-[#d7d1c4] object-cover ${clip.portrait ? "aspect-9/16" : "aspect-video max-w-[calc(100vw-2.5rem)]"}`}
+                    />
+                    <figcaption className="mt-2 text-[13px] text-black/55">{clip.title}</figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
