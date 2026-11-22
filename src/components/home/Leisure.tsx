@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { leisureAreas } from "@/data/leisure";
 
-/** Food, the bar & lounge, and games: the resort beyond the spa. */
+/** Food, the bar & lounge, games and the garden: the resort beyond the spa. */
 export default function Leisure() {
   return (
     <section
@@ -27,12 +27,12 @@ export default function Leisure() {
 
           <p className="max-w-sm text-sm leading-6 text-white/60 sm:text-right">
             Between treatments, or for an evening of its own: a kitchen, a
-            lounge bar and a games room, all under one roof.
+            lounge bar, a games room and a garden to sit out in.
           </p>
         </div>
 
         {/* Areas */}
-        <div className="mt-6 grid gap-4 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+        <div className="mt-6 grid gap-4 sm:mt-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
           {leisureAreas.map((area) => (
             <article
               key={area.id}
@@ -49,7 +49,7 @@ export default function Leisure() {
                   src={area.image}
                   alt=""
                   fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   className={`object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] ${area.imagePosition}`}
                 />
                 <div className="absolute inset-0 bg-linear-to-t from-[#0b0b0a]/50 via-transparent to-transparent" />

@@ -1,4 +1,5 @@
 ﻿import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -205,7 +206,44 @@ export default function ContactPage() {
           </div>
         </section>
 
+        <section aria-labelledby="finding-us" className="mt-6">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#80683c]">
+            Finding us
+          </p>
+          <h2 id="finding-us" className="mt-1.5 text-[1.6rem] font-light leading-none tracking-[-0.045em]">
+            What to look for <span className="text-black/30">when you arrive.</span>
+          </h2>
 
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            {[
+              {
+                src: "/images/grounds/main-entrance.webp",
+                alt: "The main entrance, with potted palms either side of the door",
+                caption: "The main entrance, with palms either side of the door.",
+              },
+              {
+                src: "/images/grounds/driveway-parking-trees.webp",
+                alt: "The parking area under the trees by the driveway",
+                caption: "Parking is on site, under the trees off the driveway.",
+              },
+            ].map((photo) => (
+              <figure key={photo.src}>
+                <div className="relative aspect-4/3 overflow-hidden rounded-2xl bg-[#d7d1c4]">
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    fill
+                    sizes="(max-width: 640px) 100vw, 430px"
+                    className="object-cover"
+                  />
+                </div>
+                <figcaption className="mt-2 text-[13px] leading-5 text-black/55">
+                  {photo.caption}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
 
         <section className="mt-6 rounded-3xl bg-[#80683c] px-5 py-5 text-[#f3efe6] sm:px-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

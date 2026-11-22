@@ -11,7 +11,7 @@ import { businessContact } from "@/lib/site-config";
 export const metadata: Metadata = buildMetadata({
   title: "Games & Activities",
   description:
-    "Pool, chess, cards, table tennis and darts at Executive Hideaway Resort & Spa in Nairobi. Ask our team about availability when you visit.",
+    "Pool, chess, cards, table tennis, darts and lawn badminton at Executive Hideaway Resort & Spa in Nairobi. Ask our team about availability when you visit.",
   path: "/games",
   image: "/images/venue/pool-table-lounge.webp",
 });

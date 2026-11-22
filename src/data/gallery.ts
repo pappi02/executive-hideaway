@@ -1,5 +1,6 @@
 export type GalleryCategory =
   | "the venue"
+  | "the grounds"
   | "barbering"
   | "spa & massage"
   | "wellness";
@@ -15,6 +16,7 @@ export interface GalleryImage {
 
 export const galleryCategories: { id: GalleryCategory; label: string }[] = [
   { id: "the venue", label: "The Venue" },
+  { id: "the grounds", label: "The Grounds" },
   { id: "barbering", label: "Barbering" },
   { id: "spa & massage", label: "Spa & Massage" },
   { id: "wellness", label: "Wellness" },
@@ -90,6 +92,87 @@ export const galleryImages: GalleryImage[] = [
     alt: "The full lounge: pool table, throne chairs and a white coffee table",
     category: "the venue",
     orientation: "portrait",
+  },
+  // The grounds: garden, veranda and entrance (owner, November 2026),
+  // colour-graded only (see public/images/grounds/SOURCES.md).
+  {
+    id: "grounds-lawn-house",
+    src: "/images/grounds/garden-lawn-house.webp",
+    alt: "The garden lawn in the sun, with the house and veranda behind",
+    category: "the grounds",
+  },
+  {
+    id: "grounds-house-trees",
+    src: "/images/grounds/garden-house-through-trees.webp",
+    alt: "The house seen across the lawn through tall trees",
+    category: "the grounds",
+  },
+  {
+    id: "grounds-dining-umbrella",
+    src: "/images/grounds/garden-dining-umbrella.webp",
+    alt: "A round wooden dining table and chairs under a garden umbrella",
+    category: "the grounds",
+  },
+  {
+    id: "grounds-dining-wide",
+    src: "/images/grounds/garden-dining-umbrella-wide.webp",
+    alt: "Garden dining tables under umbrellas, with the lawn and trees around them",
+    category: "the grounds",
+  },
+  {
+    id: "grounds-barrel-bar",
+    src: "/images/grounds/garden-barrel-bar.webp",
+    alt: "A barrel bar table with high stools under an umbrella on the lawn",
+    category: "the grounds",
+  },
+  {
+    id: "grounds-barrel-bar-side",
+    src: "/images/grounds/garden-barrel-bar-side.webp",
+    alt: "The barrel bar under its umbrella, with the house and veranda behind",
+    category: "the grounds",
+  },
+  {
+    id: "grounds-grill",
+    src: "/images/grounds/grill-garden-bar-behind.webp",
+    alt: "The barrel grill in the garden, with the barrel bar behind it",
+    category: "the grounds",
+    orientation: "portrait",
+  },
+  {
+    id: "grounds-veranda-sofa",
+    src: "/images/grounds/veranda-lounge-sofa.webp",
+    alt: "The veranda lounge: a sofa, woven chairs and a wooden table against the floral wall",
+    category: "the grounds",
+  },
+  {
+    id: "grounds-veranda-wide",
+    src: "/images/grounds/veranda-lounge-wide.webp",
+    alt: "The covered veranda lounge, looking out from under the floral walls",
+    category: "the grounds",
+  },
+  {
+    id: "grounds-veranda-corner",
+    src: "/images/grounds/veranda-corner-seat.webp",
+    alt: "A corner seat on the veranda beside the garden lawn",
+    category: "the grounds",
+  },
+  {
+    id: "grounds-front-courtyard",
+    src: "/images/grounds/house-front-courtyard.webp",
+    alt: "The front of the house and the courtyard with parking bays",
+    category: "the grounds",
+  },
+  {
+    id: "grounds-main-entrance",
+    src: "/images/grounds/main-entrance.webp",
+    alt: "The main entrance, with potted palms either side of the door",
+    category: "the grounds",
+  },
+  {
+    id: "grounds-parking",
+    src: "/images/grounds/driveway-parking-trees.webp",
+    alt: "The parking area under the trees by the driveway",
+    category: "the grounds",
   },
   {
     id: "grooming",

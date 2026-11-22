@@ -1,8 +1,9 @@
 /**
- * Copy for the resort's leisure areas: food, the bar & lounge, and games.
+ * Copy for the resort's leisure areas: food, the bar & lounge, games and the garden.
  *
  * The games list mirrors the five games the owner has confirmed as available
- * (Gents Games & Entertainment, docs/PHASE_0_DISCOVERY.md §3). Keep the same
+ * (Gents Games & Entertainment, docs/PHASE_0_DISCOVERY.md §3), plus lawn
+ * badminton, which the owner's November 2026 footage shows on the garden. Keep the same
  * rules here: no table or equipment counts, and no prices, which stay
  * enquiry-only until the owner confirms them.
  */
@@ -51,11 +52,23 @@ export const leisureAreas: LeisureArea[] = [
     eyebrow: "Games & Activities",
     title: "The Games Room",
     description:
-      "Pool, chess, cards, table tennis and darts. Settle in for a quiet game or a friendly rivalry.",
+      "Pool, chess, cards, table tennis, darts and badminton on the lawn. Settle in for a quiet game or a friendly rivalry.",
     image: "/images/venue/pool-table-lounge.webp",
     imageAlt: "The pool table in the lounge, with high-backed chairs and sofas behind it",
     imagePosition: "object-[center_60%]",
     cta: { label: "Explore games", href: "/games" },
+  },
+  {
+    id: "garden",
+    number: "04",
+    eyebrow: "Garden & Veranda",
+    title: "The Garden",
+    description:
+      "A green lawn under tall trees, tables in the shade, a barrel bar and the grill. Eat outside, or settle on the veranda as the evening comes in.",
+    image: "/images/grounds/garden-dining-umbrella-wide.webp",
+    imageAlt: "Tables under umbrellas on the garden lawn, shaded by tall trees",
+    imagePosition: "object-center",
+    cta: { label: "See the grounds", href: "/gallery" },
   },
 ];
 
@@ -134,8 +147,21 @@ export const games: Game[] = [
     players: "2 or more",
     duration: "10–15 minutes a game",
     equipment: "Darts provided",
-    image: "/images/games/darts.webp",
-    imageAlt: "Darts in a dartboard",
+    image: "/images/games/darts-board-venue.webp",
+    imageAlt: "The dartboard on the stone wall by the garden, with two darts in it",
+    imagePosition: "object-center",
+  },
+  {
+    id: "badminton",
+    name: "Badminton",
+    tagline: "Rallies on the lawn, out in the open air.",
+    description:
+      "Grab a racket and take it outside. A relaxed knock-up on the garden lawn under the trees, or a proper rally if you're competitive. Best in daylight and dry weather.",
+    players: "2 for singles, 4 for doubles",
+    duration: "15–30 minutes a game",
+    equipment: "Rackets and shuttlecocks provided",
+    image: "/images/games/badminton-lawn.webp",
+    imageAlt: "Two guests playing badminton on the garden lawn, with the veranda behind",
     imagePosition: "object-center",
   },
 ];
