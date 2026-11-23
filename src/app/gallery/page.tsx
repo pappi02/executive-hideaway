@@ -5,12 +5,13 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import GalleryHero from "@/components/gallery/GalleryHero";
 import GalleryExplorer from "@/components/gallery/GalleryExplorer";
+import GalleryClips from "@/components/gallery/GalleryClips";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
   title: "Gallery",
   description:
-    "Browse photos of Executive Hideaway Resort & Spa in Nairobi — barbering, spa treatments, massage, wellness, and the space itself.",
+    "Browse photos and short clips of Executive Hideaway Resort & Spa in Nairobi — barbering, spa treatments, massage, wellness, the lounge, the garden and the space itself.",
   path: "/gallery",
 });
 
@@ -21,6 +22,8 @@ export default function GalleryPage() {
 
       <main>
         <GalleryHero />
+
+        <GalleryClips />
 
         <GalleryExplorer />
 

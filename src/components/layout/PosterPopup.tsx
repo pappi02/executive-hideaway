@@ -61,6 +61,18 @@ function isHiddenPath(pathname: string | null) {
 }
 
 /**
+ * True once the visitor has scrolled past the first screen, so the poster never
+ * covers the page they've only just landed on. On a page too short to scroll a
+ * whole screen, reaching most of the way down counts; a page that can't scroll
+ * at all counts straight away, so the poster can still show there.
+ */
+function scrolledPastFirstScreen() {
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  if (maxScroll <= 0) return true;
+  return window.scrollY >= Math.min(window.innerHeight, maxScroll * 0.8);
+}
+
+/**
  * The poster itself: the image at up to 85% of the screen each way, a close
  * button, and (when it closes itself) a countdown bar that pauses while the
  * pointer is over it. Shared with the admin preview.
@@ -132,8 +144,9 @@ export function PosterView({
 
 /**
  * Site-wide promotional pop-up, mounted once in the root layout. Shows the
- * highest-priority running poster (see /admin/posters) a few seconds after
- * the visitor arrives on a page, up to its times per day on each device.
+ * highest-priority running poster (see /admin/posters) once its delay has
+ * passed and the visitor has scrolled past the first screen, up to its times
+ * per day on each device.
  */
 export default function PosterPopup() {
   const pathname = usePathname();
@@ -148,7 +161,12 @@ export default function PosterPopup() {
     if (hidden) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let onScroll: (() => void) | undefined;
     const arrivedAt = Date.now();
+    const stopWatchingScroll = () => {
+      if (onScroll) window.removeEventListener("scroll", onScroll);
+      onScroll = undefined;
+    };
 
     const cached = feedRef.current;
     const feed: Promise<PublicPoster[]> =
@@ -171,11 +189,25 @@ export default function PosterPopup() {
         const preload = new Image();
         preload.onload = () => {
           if (cancelled) return;
-          timer = setTimeout(() => {
+          const show = () => {
+            stopWatchingScroll();
             if (cancelled || showingRef.current || !canShowNow(poster)) return;
             markShown(poster);
             showingRef.current = true;
             setShown(poster);
+          };
+          // Both conditions: the delay has passed and the visitor has scrolled
+          // past the first screen (whichever comes last).
+          timer = setTimeout(() => {
+            if (cancelled) return;
+            if (scrolledPastFirstScreen()) {
+              show();
+              return;
+            }
+            onScroll = () => {
+              if (scrolledPastFirstScreen()) show();
+            };
+            window.addEventListener("scroll", onScroll, { passive: true });
           }, Math.max(0, poster.delaySeconds * 1000 - (Date.now() - arrivedAt)));
         };
         preload.src = poster.imageUrl;
@@ -187,6 +219,7 @@ export default function PosterPopup() {
     return () => {
       cancelled = true;
       if (timer) clearTimeout(timer);
+      stopWatchingScroll();
     };
   }, [hidden, pathname]);
 

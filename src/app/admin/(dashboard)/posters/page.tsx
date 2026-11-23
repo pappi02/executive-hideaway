@@ -33,7 +33,7 @@ export default async function AdminPostersPage() {
         </Link>
       </div>
       <p className="mt-2 max-w-2xl text-sm text-black/55">
-        Promotional posters that pop up on the website a few seconds after a visitor arrives. Each poster shows up to its
+        Promotional posters that pop up on the website once a visitor has been on a page for the delay and has scrolled past the first screen. Each poster shows up to its
         &quot;times per day&quot; on each device while it runs, and tapping it opens its offer details at the top of the services page.
         Times are Nairobi time.
       </p>

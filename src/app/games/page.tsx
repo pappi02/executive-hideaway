@@ -92,7 +92,8 @@ export default function GamesPage() {
                   id={game.id}
                   className="flex scroll-mt-24 flex-col overflow-hidden rounded-2xl border border-black/10 bg-white/60"
                 >
-                  <div className="relative aspect-4/3 overflow-hidden bg-[#d7d1c4]">
+                  {/* Wider and shorter on phones, where the cards stack one per row. */}
+                  <div className="relative aspect-video overflow-hidden bg-[#d7d1c4] sm:aspect-4/3">
                     <Image
                       src={game.image}
                       alt={game.imageAlt}
@@ -196,11 +197,15 @@ export default function GamesPage() {
                   <h3 className="border-b border-black/15 pb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#80683c]">
                     {group.title}
                   </h3>
-                  <ul className="mt-1 divide-y divide-black/5">
+                  {/* Two to a row on phones so the list stays short; one per row from sm up. */}
+                  <ul className="mt-1 grid grid-cols-2 gap-x-4 sm:grid-cols-1">
                     {group.games.map((game) => (
-                      <li key={game.name} className="py-3">
-                        <p className="text-base font-normal tracking-[-0.01em]">{game.name}</p>
-                        <p className="mt-0.5 text-sm leading-6 text-black/55">{game.description}</p>
+                      <li
+                        key={game.name}
+                        className="border-t border-black/5 py-2.5 nth-[-n+2]:border-t-0 sm:py-3 sm:nth-[-n+2]:border-t sm:first:border-t-0"
+                      >
+                        <p className="text-[15px] font-normal tracking-[-0.01em] sm:text-base">{game.name}</p>
+                        <p className="mt-0.5 text-[13px] leading-5 text-black/55 sm:text-sm sm:leading-6">{game.description}</p>
                       </li>
                     ))}
                   </ul>

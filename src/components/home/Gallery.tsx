@@ -84,7 +84,8 @@ export default function Gallery() {
         {/* Main viewer */}
         <div className="mt-6 sm:mt-8">
           <div className="relative overflow-hidden rounded-2xl bg-[#ddd7ca]">
-            <div className="relative aspect-4/3 w-full sm:aspect-video lg:aspect-[21/9]">
+            {/* Capped on large screens so the viewer never fills the whole window. */}
+            <div className="relative aspect-4/3 w-full sm:aspect-video lg:aspect-auto lg:h-[26rem]">
               <Image
                 key={selectedImage.src}
                 src={selectedImage.src}

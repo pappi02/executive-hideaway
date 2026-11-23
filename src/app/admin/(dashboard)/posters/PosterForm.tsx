@@ -117,7 +117,7 @@ export function PosterForm({
         </div>
       </div>
       <p className="-mt-3 text-xs text-black/40">
-        Delay: seconds after a visitor arrives. Auto-close: 0 keeps it up until they close it. Times per day: how often it may pop up on one
+        Delay: seconds after a visitor arrives (it also waits until they scroll past the first screen). Auto-close: 0 keeps it up until they close it. Times per day: how often it may pop up on one
         device each day, at least 30 minutes apart. When several posters run at once, the highest priority shows.
       </p>
 
