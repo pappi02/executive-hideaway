@@ -1,5 +1,5 @@
 /**
- * Copy for the resort's leisure areas: food, the bar & lounge, games and the garden.
+ * Copy for the resort's leisure areas: the kitchen, bar, lounge, games, entertainment and the garden.
  *
  * The games list mirrors the five games the owner has confirmed as available
  * (Gents Games & Entertainment, docs/PHASE_0_DISCOVERY.md §3), plus lawn
@@ -35,20 +35,32 @@ export const leisureAreas: LeisureArea[] = [
     cta: { label: "See the kitchen", href: "/resort#kitchen" },
   },
   {
-    id: "bar-lounge",
+    id: "bar",
     number: "02",
-    eyebrow: "Bar & Lounge",
-    title: "The Lounge",
+    eyebrow: "Bar & Drinks",
+    title: "The Bar",
     description:
-      "Low light, deep seating and an unhurried pace. Beers, spirits, classic cocktails and wine by the glass or bottle.",
-    image: "/images/venue/throne-chairs-lounge-decanter.webp",
-    imageAlt: "The lounge: gold-trimmed throne chairs, a grey sofa and a whisky decanter set on the coffee table",
-    imagePosition: "object-[center_62%]",
+      "Mocktails, classic cocktails, beer, spirits and wine by the glass or bottle, with offers at the bar through the week.",
+    image: "/images/resort/bar-counter-wide.webp",
+    imageAlt: "The bar: the counter in front of the back bar, spirits, beers and soft drinks on shelves lit in blue above rows of glasses",
+    imagePosition: "object-[70%_center]",
     cta: { label: "See the bar", href: "/resort#bar" },
   },
   {
-    id: "games",
+    id: "lounge",
     number: "03",
+    eyebrow: "Lounge",
+    title: "The Lounge",
+    description:
+      "Low light, deep seating and an unhurried pace: gold-trimmed chairs, soft sofas and the pool table at the centre of the room.",
+    image: "/images/venue/throne-chairs-lounge-decanter.webp",
+    imageAlt: "The lounge: gold-trimmed throne chairs, a grey sofa and a whisky decanter set on the coffee table",
+    imagePosition: "object-[center_62%]",
+    cta: { label: "See the lounge", href: "/resort#lounge" },
+  },
+  {
+    id: "games",
+    number: "04",
     eyebrow: "Games & Activities",
     title: "The Games Room",
     description:
@@ -59,8 +71,20 @@ export const leisureAreas: LeisureArea[] = [
     cta: { label: "Explore games", href: "/games" },
   },
   {
+    id: "entertainment",
+    number: "05",
+    eyebrow: "Games & Entertainment",
+    title: "Entertainment",
+    description:
+      "Game nights, friendly rivalries and what's coming next, from The Gents Games & Entertainment, our games and entertainment side.",
+    image: "/images/games/games-spread.webp",
+    imageAlt: "Playing cards, dominoes, dice and chess pieces on a wooden table",
+    imagePosition: "object-[center_70%]",
+    cta: { label: "View more", href: "/entertainment" },
+  },
+  {
     id: "garden",
-    number: "04",
+    number: "06",
     eyebrow: "Garden & Veranda",
     title: "The Garden",
     description:

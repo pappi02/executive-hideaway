@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { leisureAreas } from "@/data/leisure";
 
-/** Food, the bar & lounge, games and the garden: the resort beyond the spa. */
+/** The kitchen, bar, lounge, games, entertainment and the garden: the resort beyond the spa. */
 export default function Leisure() {
   return (
     <section
@@ -26,13 +26,13 @@ export default function Leisure() {
           </div>
 
           <p className="max-w-sm text-sm leading-6 text-white/60 sm:text-right">
-            Between treatments, or for an evening of its own: a kitchen, a
-            lounge bar, a games room and a garden to sit out in.
+            Between treatments, or for an evening of its own: a kitchen, a bar,
+            a lounge, games and entertainment, and a garden to sit out in.
           </p>
         </div>
 
         {/* Areas: a swipe row on phones, a grid from tablet up */}
-        <div className="-mx-5 mt-6 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:mt-8 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 lg:gap-5">
+        <div className="-mx-5 mt-6 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:mt-8 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 lg:gap-5">
           {leisureAreas.map((area) => (
             <article
               key={area.id}
@@ -49,7 +49,7 @@ export default function Leisure() {
                   src={area.image}
                   alt=""
                   fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  sizes="(max-width: 640px) 80vw, (max-width: 1024px) 50vw, 33vw"
                   className={`object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] ${area.imagePosition}`}
                 />
                 <div className="absolute inset-0 bg-linear-to-t from-[#0b0b0a]/50 via-transparent to-transparent" />

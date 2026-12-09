@@ -108,16 +108,18 @@ export const barPicks: (MenuPick & { title: string })[] = [
   { title: "Classic cocktails", chapterId: "bar-drinks", sectionId: "classic-cocktails", limit: 6 },
 ];
 
+/** The resort's own bar, photographed and filmed by the owner (December 2026). */
 export const barImages: ResortMedia[] = [
   {
     kind: "image",
-    src: "/images/resort/bar-sunrise-pour.webp",
-    alt: "A bartender pours a red and orange layered drink into a tall glass garnished with orange and a cherry",
+    src: "/images/resort/bar-counter.webp",
+    alt: "The bar counter in front of the back bar: spirits, beers and soft drinks on shelves lit in blue, with rows of glasses below",
+    position: "object-[62%_center]",
   },
   {
-    kind: "image",
-    src: "/images/resort/bar-rum-cooler.webp",
-    alt: "A tall iced drink with orange, pineapple and mint being finished at the bar, a bottle of rum beside it",
+    kind: "video",
+    name: "resort-bar-counter",
+    label: "A slow pan along the back bar: whisky, cognac, rum and tequila on shelves lit in blue, beers and soft drinks above, glassware below.",
   },
 ];
 

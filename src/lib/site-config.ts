@@ -29,6 +29,19 @@ export const siteConfig = {
   themeColor: "#0b0b0a",
 } as const;
 
+/**
+ * The resort's games and entertainment side has its own website (a separate
+ * project, "Gents Games and Ent"). Change the address here if it moves to its
+ * own domain: the entertainment page and its links all read it from here.
+ */
+export const gentsSite = {
+  name: "The Gents Games & Entertainment",
+  url: "https://gents-games-and-entertainment.vercel.app",
+  gamesUrl: "https://gents-games-and-entertainment.vercel.app/games",
+  eventsUrl: "https://gents-games-and-entertainment.vercel.app/events",
+  venueUrl: "https://gents-games-and-entertainment.vercel.app/venue",
+} as const;
+
 export const businessContact = {
   primaryPhone: "+254 719 506 995",
   primaryPhoneHref: "tel:+254719506995",

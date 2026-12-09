@@ -32,6 +32,7 @@ const navigation = [
   { label: "The Resort", href: "/resort" },
   { label: "Menu", href: "/menu" },
   { label: "Games", href: "/games" },
+  { label: "Entertainment", href: "/entertainment" },
   { label: "Gallery", href: "/gallery" },
   { label: "Contact", href: "/contact" },
 ];
