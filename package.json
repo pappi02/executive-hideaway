@@ -57,7 +57,8 @@
     "mysql2": "^3.24.5",
     "@vercel/cli-config": {
       "zod": "^4.6.6"
-    }
+    },
+    "effect": "3.22.6"
   },
   "engines": {
     "node": "22.x"
