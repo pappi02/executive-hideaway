@@ -43,11 +43,21 @@ function highlights(formData: FormData) {
   return items;
 }
 
+/** "Repeats weekly on": the ticked days, 0 = Sunday ... 6 = Saturday. */
+function weekdays(formData: FormData) {
+  const days = formData.getAll("weekdays").map((value) => Number(value));
+  if (days.some((day) => !Number.isInteger(day) || day < 0 || day > 6)) throw new AdminInputError("Choose the days from the list.");
+  return [...new Set(days)].sort((a, b) => a - b);
+}
+
 function readPosterFields(formData: FormData) {
   const startsAt = nairobiTime(formData, "startsAt", "start");
-  const endsAt = nairobiTime(formData, "endsAt", "end");
-  if (endsAt <= startsAt) throw new AdminInputError("The end must be after the start.");
+  const days = weekdays(formData);
+  // Only a weekly poster may run with no end date.
+  const endsAt = days.length > 0 && formData.get("noEnd") === "on" ? null : nairobiTime(formData, "endsAt", "end");
+  if (endsAt && endsAt <= startsAt) throw new AdminInputError("The end must be after the start.");
   return {
+    weekdays: days,
     title: requiredText(formData, "title", { label: "Title", max: 120 }),
     linkUrl: linkUrl(formData),
     startsAt,
@@ -70,8 +80,9 @@ function readPosterFields(formData: FormData) {
 
 function revalidatePosters() {
   revalidatePath("/admin/posters");
-  // The offer sections at the top of the services page.
+  // The offer sections at the top of the services page, and the resort page's offers.
   revalidatePath("/services");
+  revalidatePath("/resort");
 }
 
 export async function createPoster(formData: FormData): Promise<ActionResult> {

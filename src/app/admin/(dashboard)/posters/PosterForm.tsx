@@ -6,7 +6,7 @@ import { AdminForm } from "@/components/admin/AdminForm";
 import type { ActionResult } from "@/lib/admin-action";
 import { POSTER_TIMES_PER_DAY_MAX } from "@/lib/poster-frequency";
 import { POSTER_KIND_LABELS, POSTER_KINDS } from "@/lib/poster-kinds";
-import { endOfSunday, toNairobiInput } from "@/lib/poster-time";
+import { WEEK_ORDER, describeWeekdays, endOfSunday, toNairobiInput, weekdayName } from "@/lib/poster-time";
 
 const inputClass =
   "mt-1.5 w-full rounded-lg border border-black/15 bg-white px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-(--accent)";
@@ -21,7 +21,9 @@ export interface PosterFormValues {
   imageUrl: string | null;
   linkUrl: string | null;
   startsAt: string;
+  /** Empty for a weekly poster with no end date. */
   endsAt: string;
+  weekdays: number[];
   delaySeconds: number;
   autoCloseSeconds: number;
   timesPerDay: number;
@@ -50,7 +52,14 @@ export function PosterForm({
 }) {
   const isNew = !defaultValues;
   const [startsAt, setStartsAt] = useState(() => defaultValues?.startsAt ?? toNairobiInput(new Date()));
-  const [endsAt, setEndsAt] = useState(() => defaultValues?.endsAt ?? toNairobiInput(endOfSunday()));
+  const [endsAt, setEndsAt] = useState(() => defaultValues?.endsAt || toNairobiInput(endOfSunday()));
+  const [days, setDays] = useState<number[]>(() => defaultValues?.weekdays ?? []);
+  const [noEnd, setNoEnd] = useState(() => Boolean(defaultValues && !defaultValues.endsAt));
+  const weekly = days.length > 0;
+  const openEnded = weekly && noEnd;
+
+  const toggleDay = (day: number) =>
+    setDays((current) => (current.includes(day) ? current.filter((value) => value !== day) : [...current, day]));
 
   const endIn = (ms: number) => setEndsAt(toNairobiInput(new Date(Date.now() + ms)));
 
@@ -80,6 +89,42 @@ export function PosterForm({
       </div>
 
 
+      <fieldset className="rounded-2xl border border-black/10 bg-white/60 p-5">
+        <legend className="px-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-black/60">Repeats weekly (optional)</legend>
+        <p className="text-xs text-black/45">
+          For a standing offer such as Mocktail Night every Thursday. On its days it is the first poster visitors see; on the other days it
+          still shows once, taking turns with the other weekly posters, one per visit. Leave every day unticked for a dated poster.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {WEEK_ORDER.map((day) => (
+            <label key={day} className="cursor-pointer">
+              <input
+                type="checkbox"
+                name="weekdays"
+                value={day}
+                checked={days.includes(day)}
+                onChange={() => toggleDay(day)}
+                className="peer sr-only"
+              />
+              <span className="block rounded-full border border-black/15 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-black/55 transition-colors peer-checked:border-(--accent) peer-checked:bg-(--accent) peer-checked:text-[#0b0b0a] peer-focus-visible:ring-2 peer-focus-visible:ring-(--accent)/50">
+                {weekdayName(day, "short")}
+              </span>
+            </label>
+          ))}
+          <button type="button" className={presetClass} onClick={() => setDays([...WEEK_ORDER])}>Every day</button>
+          {weekly && <button type="button" className={presetClass} onClick={() => setDays([])}>Clear</button>}
+        </div>
+        {weekly && (
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p className="text-sm font-medium">{describeWeekdays(days)}</p>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="noEnd" checked={noEnd} onChange={(event) => setNoEnd(event.target.checked)} className="h-4 w-4 accent-(--accent)" />
+              No end date (runs until paused)
+            </label>
+          </div>
+        )}
+      </fieldset>
+
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className={labelClass} htmlFor="startsAt">Starts (Nairobi time)</label>
@@ -87,10 +132,19 @@ export function PosterForm({
         </div>
         <div>
           <label className={labelClass} htmlFor="endsAt">Ends (Nairobi time)</label>
-          <input id="endsAt" name="endsAt" type="datetime-local" required value={endsAt} onChange={(event) => setEndsAt(event.target.value)} className={inputClass} />
+          <input
+            id="endsAt"
+            name="endsAt"
+            type="datetime-local"
+            required={!openEnded}
+            disabled={openEnded}
+            value={endsAt}
+            onChange={(event) => setEndsAt(event.target.value)}
+            className={`${inputClass} disabled:opacity-40`}
+          />
         </div>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className={`flex flex-wrap gap-2 ${openEnded ? "hidden" : ""}`}>
         <button type="button" className={presetClass} onClick={() => setEndsAt(toNairobiInput(endOfSunday()))}>Until Sunday midnight</button>
         <button type="button" className={presetClass} onClick={() => endIn(24 * HOUR_MS)}>24 hours</button>
         <button type="button" className={presetClass} onClick={() => endIn(3 * 24 * HOUR_MS)}>3 days</button>
@@ -118,7 +172,8 @@ export function PosterForm({
       </div>
       <p className="-mt-3 text-xs text-black/40">
         Delay: seconds after a visitor arrives (it also waits until they scroll past the first screen). Auto-close: 0 keeps it up until they close it. Times per day: how often it may pop up on one
-        device each day, at least 30 minutes apart. When several posters run at once, the highest priority shows.
+        device each day, at least 30 minutes apart (for a weekly poster: on its own days; once on the others). When several dated posters run at
+        once, the highest priority shows.
       </p>
 
       <fieldset className="space-y-5 rounded-2xl border border-black/10 bg-white/60 p-5">

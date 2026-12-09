@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { liveWhere } from "@/lib/posters";
 import { requireAdmin } from "@/lib/require-admin";
 
 export default async function AdminHomePage() {
@@ -9,7 +10,7 @@ export default async function AdminHomePage() {
     prisma.accommodation.count(),
     prisma.chapter.count(),
     prisma.dish.count(),
-    prisma.poster.count({ where: { active: true, startsAt: { lte: new Date() }, endsAt: { gt: new Date() } } }),
+    prisma.poster.count({ where: liveWhere() }),
   ]);
 
   const cards = [

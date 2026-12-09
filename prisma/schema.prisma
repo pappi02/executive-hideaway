@@ -216,7 +216,13 @@ model Poster {
   location         String?
   terms            String?
   startsAt         DateTime
-  endsAt           DateTime
+  // Null only for a weekly poster that runs until it is paused or deleted.
+  endsAt           DateTime?
+  // Weekly offers (e.g. Mocktail Night every Thursday): the Nairobi days of the
+  // week it belongs to, 0 = Sunday ... 6 = Saturday. Empty = a dated poster.
+  // A weekly poster leads the pop-ups on its own days and is shown at most once
+  // a day on the others, taking turns with the rest (lib/poster-rotation.ts).
+  weekdays         Int[]    @default([])
   // Seconds after landing before it pops up.
   delaySeconds     Int      @default(10)
   // Seconds before it closes itself; 0 = until the visitor closes it.

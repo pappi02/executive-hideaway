@@ -57,6 +57,27 @@ export function BookViewer({ chapters }: { chapters: Chapter[] }) {
     jump(mode === 'spread' ? Math.ceil(target / 2) : target);
   }, [mode, turned, jump, book, chapters]);
 
+  /* Deep links: /menu#grill opens the book at that chapter's divider (the
+     resort page links each of its menu sections this way). Applied without a
+     page-turn animation, once the edition for this screen is known, and again
+     if the hash changes while the book is open. */
+  const openedAtHash = useRef(false);
+  useEffect(() => {
+    if (!ready) return;
+    const openAtHash = () => {
+      const chapterId = decodeURIComponent(window.location.hash.slice(1));
+      if (!chapterId) return;
+      const page = book.pages.find((p) => p.kind === 'chapter' && p.chapterId === chapterId);
+      if (page) jump(sheetForPage(page.index));
+    };
+    if (!openedAtHash.current) {
+      openedAtHash.current = true;
+      openAtHash();
+    }
+    window.addEventListener('hashchange', openAtHash);
+    return () => window.removeEventListener('hashchange', openAtHash);
+  }, [ready, book, jump, sheetForPage]);
+
   useSwipe(stageRef, { onNext: next, onPrev: prev, enabled: !contentsOpen });
 
   useEffect(() => {

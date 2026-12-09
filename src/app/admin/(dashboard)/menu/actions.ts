@@ -20,6 +20,8 @@ const DISH_TAGS: readonly DishTag[] = ["vegetarian", "vegan", "spicy", "signatur
 
 function revalidateMenu() {
   revalidatePath("/menu");
+  // The resort page shows sections of the menu with their live prices.
+  revalidatePath("/resort");
   revalidatePath("/admin/menu");
 }
 

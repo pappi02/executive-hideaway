@@ -32,7 +32,7 @@ export const leisureAreas: LeisureArea[] = [
     image: "/images/menu/grill.jpg",
     imageAlt: "Steaks cooking over an open flame grill",
     imagePosition: "object-[70%_60%]",
-    cta: { label: "View the food menu", href: "/menu" },
+    cta: { label: "See the kitchen", href: "/resort#kitchen" },
   },
   {
     id: "bar-lounge",
@@ -44,7 +44,7 @@ export const leisureAreas: LeisureArea[] = [
     image: "/images/venue/throne-chairs-lounge-decanter.webp",
     imageAlt: "The lounge: gold-trimmed throne chairs, a grey sofa and a whisky decanter set on the coffee table",
     imagePosition: "object-[center_62%]",
-    cta: { label: "View the drinks menu", href: "/menu" },
+    cta: { label: "See the bar", href: "/resort#bar" },
   },
   {
     id: "games",

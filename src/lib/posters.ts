@@ -21,7 +21,11 @@ export interface PublicPoster {
   autoCloseSeconds: number;
   /** Showings per day on one device. */
   timesPerDay: number;
-  endsAt: string;
+  /** ISO time; null for a weekly poster with no end date. */
+  endsAt: string | null;
+  /** Nairobi days of the week it repeats on, 0 = Sunday. Empty for a dated poster. */
+  weekdays: number[];
+  priority: number;
 }
 
 /** The full story, shown on the services page. */
@@ -56,17 +60,17 @@ export function posterImageSrc(poster: { id: string; imageUrl: string | null; up
 }
 
 export function posterStatus(
-  poster: { active: boolean; startsAt: Date; endsAt: Date },
+  poster: { active: boolean; startsAt: Date; endsAt: Date | null },
   now = Date.now(),
 ): PosterStatus {
-  if (now >= poster.endsAt.getTime()) return "ended";
+  if (poster.endsAt && now >= poster.endsAt.getTime()) return "ended";
   if (!poster.active) return "paused";
   return now < poster.startsAt.getTime() ? "scheduled" : "live";
 }
 
-function liveWhere() {
-  const now = new Date();
-  return { active: true, startsAt: { lte: now }, endsAt: { gt: now } };
+/** Running now: active, started, and not ended (a weekly poster may have no end). */
+export function liveWhere(now = new Date()) {
+  return { active: true, startsAt: { lte: now }, OR: [{ endsAt: null }, { endsAt: { gt: now } }] };
 }
 
 const LIVE_ORDER = [{ priority: "desc" as const }, { startsAt: "desc" as const }];
@@ -76,9 +80,21 @@ export async function listLivePosters(): Promise<PublicPoster[]> {
   const rows = await prisma.poster.findMany({
     where: liveWhere(),
     orderBy: LIVE_ORDER,
-    take: 5,
+    // Enough for every weekly poster to take its turn alongside a campaign or two.
+    take: 12,
     // Never load the image bytes for a listing.
-    select: { id: true, title: true, imageUrl: true, delaySeconds: true, autoCloseSeconds: true, timesPerDay: true, endsAt: true, updatedAt: true },
+    select: {
+      id: true,
+      title: true,
+      imageUrl: true,
+      delaySeconds: true,
+      autoCloseSeconds: true,
+      timesPerDay: true,
+      endsAt: true,
+      weekdays: true,
+      priority: true,
+      updatedAt: true,
+    },
   });
   return rows.map((row) => ({
     id: row.id,
@@ -88,7 +104,9 @@ export async function listLivePosters(): Promise<PublicPoster[]> {
     delaySeconds: row.delaySeconds,
     autoCloseSeconds: row.autoCloseSeconds,
     timesPerDay: row.timesPerDay,
-    endsAt: row.endsAt.toISOString(),
+    endsAt: row.endsAt?.toISOString() ?? null,
+    weekdays: row.weekdays,
+    priority: row.priority,
   }));
 }
 
@@ -108,7 +126,9 @@ export async function listLivePosterDetails(): Promise<PosterDetails[]> {
     delaySeconds: row.delaySeconds,
     autoCloseSeconds: row.autoCloseSeconds,
     timesPerDay: row.timesPerDay,
-    endsAt: row.endsAt.toISOString(),
+    endsAt: row.endsAt?.toISOString() ?? null,
+    weekdays: row.weekdays,
+    priority: row.priority,
     kind: (POSTER_KINDS as readonly string[]).includes(row.kind) ? (row.kind as PosterKind) : "offer",
     summary: row.summary,
     details: row.details,

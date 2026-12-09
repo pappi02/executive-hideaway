@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { POSTER_KIND_LABELS, posterAnchor, type PosterDetails } from "@/lib/posters";
+import { describeWeekdays } from "@/lib/poster-time";
 
 const nairobi = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Africa/Nairobi",
@@ -62,9 +63,16 @@ export default function PosterOffers({ posters }: { posters: PosterDetails[] }) 
                     <span className="rounded-full bg-[#80683c] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-white">
                       {POSTER_KIND_LABELS[poster.kind]}
                     </span>
-                    <span className="rounded-full border border-black/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-black/55">
-                      Until {nairobi.format(new Date(poster.endsAt))}
-                    </span>
+                    {poster.weekdays.length > 0 && (
+                      <span className="rounded-full border border-[#80683c]/40 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#80683c]">
+                        {describeWeekdays(poster.weekdays)}
+                      </span>
+                    )}
+                    {poster.endsAt && (
+                      <span className="rounded-full border border-black/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-black/55">
+                        Until {nairobi.format(new Date(poster.endsAt))}
+                      </span>
+                    )}
                   </div>
 
                   <div>

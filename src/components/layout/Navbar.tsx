@@ -42,9 +42,9 @@ const navItems: NavItem[] = [
     page: "/accommodation",
   },
   {
-    label: "Resort Menu",
-    href: "/menu",
-    page: "/menu",
+    label: "The Resort",
+    href: "/resort",
+    page: "/resort",
   },
   {
     label: "Games",

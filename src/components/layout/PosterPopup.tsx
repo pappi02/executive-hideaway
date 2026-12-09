@@ -5,52 +5,56 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PublicPoster } from "@/lib/posters";
-import { canShowPoster, isEveryVisit, parseSeen, recordShowing } from "@/lib/poster-frequency";
-import { nairobiDay } from "@/lib/poster-time";
+import { isEveryVisit, parseSeen, recordShowing } from "@/lib/poster-frequency";
+import { canShowNow, choosePoster, isWeekly, type DeviceState, type Moment } from "@/lib/poster-rotation";
+import { nairobiDay, nairobiWeekday } from "@/lib/poster-time";
 
 // The admin console and the booking flow are left alone - a pop-up there gets
 // in the way of something the visitor is in the middle of.
 const HIDDEN_PREFIXES = ["/admin", "/booking"];
 
-// Each poster shows up to its "times per day" on each device, at least 30
-// minutes apart (lib/poster-frequency). The count for the Nairobi day is kept in
-// localStorage, so another device starts its own count, and the next day it
-// starts again. A poster set to "every visit" instead shows once per browser
-// session (sessionStorage): each new visit to the site shows it again.
+// Which poster shows is decided by lib/poster-rotation (dated campaigns first,
+// then the weekly posters taking turns). This file only keeps the device's
+// record of what it has shown: a count per poster for the Nairobi day in
+// localStorage (so another device starts its own count), "shown this visit" in
+// sessionStorage for posters set to every visit, and when the last weekly poster
+// showed, so the next one waits for the next visit.
 const seenKey = (id: string) => `hideaway-poster-seen:${id}`;
 const visitKey = (id: string) => `hideaway-poster-visit:${id}`;
-
-function seenThisVisit(id: string) {
-  try {
-    return window.sessionStorage.getItem(visitKey(id)) === "1";
-  } catch {
-    return false;
-  }
-}
+const WEEKLY_LAST_KEY = "hideaway-poster-weekly-last";
 const FEED_TTL_MS = 5 * 60 * 1000;
 
-function readSeen(id: string) {
+function read(storage: () => Storage, key: string): string | null {
   try {
-    return parseSeen(window.localStorage.getItem(seenKey(id)));
+    return storage().getItem(key);
   } catch {
     return null;
   }
 }
 
-function canShowNow(poster: PublicPoster) {
-  if (new Date(poster.endsAt).getTime() <= Date.now()) return false;
-  if (isEveryVisit(poster.timesPerDay)) return !seenThisVisit(poster.id);
-  return canShowPoster(readSeen(poster.id), nairobiDay(), Date.now(), poster.timesPerDay);
+function deviceState(): DeviceState {
+  return {
+    seen: (id) => parseSeen(read(() => window.localStorage, seenKey(id))),
+    seenThisVisit: (id) => read(() => window.sessionStorage, visitKey(id)) === "1",
+    lastWeeklyAt: Number(read(() => window.localStorage, WEEKLY_LAST_KEY)) || 0,
+  };
+}
+
+function moment(): Moment {
+  const now = new Date();
+  return { now: now.getTime(), today: nairobiDay(now), weekday: nairobiWeekday(now) };
 }
 
 function markShown(poster: PublicPoster) {
-  const id = poster.id;
+  const at = moment();
   try {
-    if (isEveryVisit(poster.timesPerDay)) {
-      window.sessionStorage.setItem(visitKey(id), "1");
+    if (isWeekly(poster)) window.localStorage.setItem(WEEKLY_LAST_KEY, String(at.now));
+    if (!isWeekly(poster) && isEveryVisit(poster.timesPerDay)) {
+      window.sessionStorage.setItem(visitKey(poster.id), "1");
       return;
     }
-    window.localStorage.setItem(seenKey(id), JSON.stringify(recordShowing(readSeen(id), nairobiDay(), Date.now())));
+    const seen = parseSeen(window.localStorage.getItem(seenKey(poster.id)));
+    window.localStorage.setItem(seenKey(poster.id), JSON.stringify(recordShowing(seen, at.today, at.now)));
   } catch {
     // Storage blocked: it may show again on the next page load - harmless.
   }
@@ -144,9 +148,8 @@ export function PosterView({
 
 /**
  * Site-wide promotional pop-up, mounted once in the root layout. Shows the
- * highest-priority running poster (see /admin/posters) once its delay has
- * passed and the visitor has scrolled past the first screen, up to its times
- * per day on each device.
+ * poster lib/poster-rotation picks (see /admin/posters) once its delay has
+ * passed and the visitor has scrolled past the first screen.
  */
 export default function PosterPopup() {
   const pathname = usePathname();
@@ -183,7 +186,7 @@ export default function PosterPopup() {
     feed
       .then((posters) => {
         if (cancelled || showingRef.current) return;
-        const poster = posters.find(canShowNow);
+        const poster = choosePoster(posters, deviceState(), moment());
         if (!poster) return;
         // Loaded before it's shown, so it never pops up as an empty frame.
         const preload = new Image();
@@ -191,7 +194,7 @@ export default function PosterPopup() {
           if (cancelled) return;
           const show = () => {
             stopWatchingScroll();
-            if (cancelled || showingRef.current || !canShowNow(poster)) return;
+            if (cancelled || showingRef.current || !canShowNow(poster, deviceState(), moment())) return;
             markShown(poster);
             showingRef.current = true;
             setShown(poster);

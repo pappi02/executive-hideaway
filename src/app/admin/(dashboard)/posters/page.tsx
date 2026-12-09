@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/require-admin";
 import { posterDetailsUrl, posterImageSrc, posterStatus, type PosterStatus } from "@/lib/posters";
 import { describeFrequency } from "@/lib/poster-frequency";
-import { formatNairobi } from "@/lib/poster-time";
+import { describeWeekdays, formatNairobi } from "@/lib/poster-time";
 import { DeletePosterButton, PosterPreviewButton, TogglePosterButton } from "./PosterControls";
 
 const STATUS_STYLE: Record<PosterStatus, string> = {
@@ -16,7 +16,8 @@ const STATUS_STYLE: Record<PosterStatus, string> = {
 export default async function AdminPostersPage() {
   await requireAdmin();
   const posters = await prisma.poster.findMany({
-    orderBy: [{ endsAt: "desc" }],
+    // Weekly posters with no end date first, then the latest-ending.
+    orderBy: [{ endsAt: { sort: "desc", nulls: "first" } }],
     take: 100,
     omit: { imageData: true },
   });
@@ -35,6 +36,7 @@ export default async function AdminPostersPage() {
       <p className="mt-2 max-w-2xl text-sm text-black/55">
         Promotional posters that pop up on the website once a visitor has been on a page for the delay and has scrolled past the first screen. Each poster shows up to its
         &quot;times per day&quot; on each device while it runs, and tapping it opens its offer details at the top of the services page.
+        Weekly posters (e.g. every Thursday) lead on their own days, show once a day on the others, and take turns: one per visit.
         Times are Nairobi time.
       </p>
 
@@ -59,7 +61,12 @@ export default async function AdminPostersPage() {
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-black/55">
-                    {formatNairobi(poster.startsAt)} → {formatNairobi(poster.endsAt)}
+                    {poster.weekdays.length > 0 && (
+                      <span className="mr-2 rounded-full bg-(--accent)/15 px-2 py-0.5 font-semibold text-[#80683c]">
+                        {describeWeekdays(poster.weekdays)}
+                      </span>
+                    )}
+                    {formatNairobi(poster.startsAt)} → {poster.endsAt ? formatNairobi(poster.endsAt) : "no end date"}
                   </p>
                   <p className="mt-0.5 text-xs text-black/45">
                     Shows after {poster.delaySeconds}s ·{" "}

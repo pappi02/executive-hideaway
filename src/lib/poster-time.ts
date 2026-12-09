@@ -11,6 +11,33 @@ export function nairobiDay(at: Date = new Date()): string {
   return new Date(at.getTime() + NAIROBI_OFFSET_MS).toISOString().slice(0, 10);
 }
 
+/** Day of the week in Nairobi time, 0 = Sunday ... 6 = Saturday (as a poster's weekdays store it). */
+export function nairobiWeekday(at: Date = new Date()): number {
+  return new Date(at.getTime() + NAIROBI_OFFSET_MS).getUTCDay();
+}
+
+/** Monday first, the way a week reads in Kenya. Values are getUTCDay() numbers. */
+export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0] as const;
+
+const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
+
+export function weekdayName(day: number, style: "long" | "short" = "long"): string {
+  const name = DAY_NAMES[day] ?? "";
+  return style === "short" ? name.slice(0, 3) : name;
+}
+
+/** "Every day", "Every Thursday", "Every Mon & Fri", "Every Mon, Wed & Fri". */
+export function describeWeekdays(weekdays: readonly number[]): string {
+  const days = WEEK_ORDER.filter((day) => weekdays.includes(day));
+  if (days.length === 0) return "";
+  if (days.length === 7) return "Every day";
+  if (days.length === 5 && !days.includes(0) && !days.includes(6)) return "Every weekday";
+  if (days.length === 2 && days.includes(0) && days.includes(6)) return "Every weekend";
+  if (days.length === 1) return `Every ${weekdayName(days[0])}`;
+  const names = days.map((day) => weekdayName(day, "short"));
+  return `Every ${names.slice(0, -1).join(", ")} & ${names[names.length - 1]}`;
+}
+
 /** A datetime-local value ("2026-10-25T23:59") read as Nairobi time. */
 export function fromNairobiInput(value: string): Date | null {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(value)) return null;

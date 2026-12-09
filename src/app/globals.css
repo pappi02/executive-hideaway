@@ -90,3 +90,23 @@ a {
     animation: none;
   }
 }
+
+/* Resort page (app/resort): photos and clips rise into place as they scroll in.
+   Scroll-driven, so it costs no JavaScript; browsers without scroll timelines,
+   and visitors who reduce motion, simply see them in place. */
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.985);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}

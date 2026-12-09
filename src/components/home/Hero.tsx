@@ -76,10 +76,10 @@ export default function Hero() {
                 </Link>
 
                 <Link
-                  href="/menu"
+                  href="/resort"
                   className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/25 bg-white/5 px-5 sm:px-6 text-[11px] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur-sm transition-all duration-300 hover:bg-white/10"
                 >
-                  View Resort Menu
+                  Explore the Resort
                 </Link>
 
                 <Link

@@ -5,11 +5,15 @@ ALTER TABLE "Poster" ADD CONSTRAINT "Poster_timesPerDay_range" CHECK ("timesPerD
 
 -- Black November: up to 20% off, from now until Monday 30 November 2026,
 -- 23:59 Nairobi time (20:59 UTC), shown on every visit.
+-- Inserted only while the campaign is still running: on a database created
+-- after it ended, "starts now" would come after the end and break
+-- Poster_dates_check, stopping every later migration. (Edited 2026-12-09; the
+-- production database applied it in November, when it inserted as before.)
 INSERT INTO "Poster" (
     "id", "title", "imageUrl", "linkUrl", "ctaLabel", "kind", "summary", "details", "highlights", "priceText",
     "location", "terms", "startsAt", "endsAt", "delaySeconds", "autoCloseSeconds", "timesPerDay", "priority", "updatedAt"
 )
-VALUES (
+SELECT
     'black-november-2026',
     'Black November: up to 20% off',
     '/posters/black-november-2026.webp',
@@ -29,5 +33,5 @@ VALUES (
     0,
     50,
     CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
-)
+WHERE CURRENT_TIMESTAMP AT TIME ZONE 'UTC' < TIMESTAMP '2026-11-30 20:59:59.999'
 ON CONFLICT ("id") DO NOTHING;
