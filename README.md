@@ -70,7 +70,7 @@ Environment variables (M-Pesa is hidden in the app until all of the required one
 | `RESEND_API_KEY` | From resend.com; sends Rewards sign-in codes |
 | `EMAIL_FROM` | Sender on a domain verified in Resend, e.g. `The Hideaway <rewards@thehideawayresortandspaintercontinental.com>` |
 
-**Hideaway Rewards** (`src/lib/loyalty.ts`, rates in `src/lib/loyalty-rules.ts`): guests sign in with an emailed six-digit code (10 minutes, 5 tries, 5 codes an hour). They earn 1 point per KSh 100 of food and drinks when staff mark an order **Completed**, and spend points in blocks of 100 (1 point = KSh 1). Points spent on an order that is then cancelled are returned. Without Resend set up, Rewards is off in production; in development the code is written to the server log. Routes: `POST /api/app/rewards/start`, `POST /api/app/rewards/verify`, `GET /api/app/rewards`, `POST /api/app/rewards/signout`.
+**Hideaway Rewards** (`src/lib/loyalty.ts`, rates in `src/lib/loyalty-rules.ts`): guests sign in with an emailed six-digit code (10 minutes, 5 tries, 5 codes an hour). They earn 1 point per KSh 100 of food and drinks when staff mark an order **Completed**, and spend points in blocks of 100 (1 point = KSh 1). Points spent on an order that is then cancelled are returned. Staff close an account at a guest's request from `/admin/rewards`, which deletes the email address, points and sign-ins and keeps the orders without them. Without Resend set up, Rewards is off in production; in development the code is written to the server log. Routes: `POST /api/app/rewards/start`, `POST /api/app/rewards/verify`, `GET /api/app/rewards`, `POST /api/app/rewards/signout`.
 
 ### Database changes
 

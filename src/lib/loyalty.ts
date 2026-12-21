@@ -152,3 +152,17 @@ export async function refundPoints(orderId: string, tx: Prisma.TransactionClient
   await tx.loyaltyAccount.update({ where: { id: order.loyaltyAccountId }, data: { points: { increment: order.pointsRedeemed } } });
   await tx.loyaltyEntry.create({ data: { accountId: order.loyaltyAccountId, orderId, points: order.pointsRedeemed, reason: "refunded" } });
 }
+
+/**
+ * Closes a Rewards account at the guest's request: deletes the email address,
+ * points history, app sign-ins and any unused codes. Their orders stay, for the
+ * accounts, but no longer point to the guest (the relation is SetNull).
+ */
+export async function closeAccount(accountId: string) {
+  await prisma.$transaction(async (tx) => {
+    const account = await tx.loyaltyAccount.findUnique({ where: { id: accountId }, select: { email: true } });
+    if (!account) return;
+    await tx.loyaltyCode.deleteMany({ where: { email: account.email } });
+    await tx.loyaltyAccount.delete({ where: { id: accountId } });
+  });
+}
