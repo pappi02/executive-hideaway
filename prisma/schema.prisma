@@ -238,3 +238,106 @@ model Poster {
 
   @@index([active, endsAt])
 }
+
+/// A food and drinks order placed from the Hideaway app (src/lib/orders.ts),
+/// worked by staff at /admin/orders. The guest follows it with `token`, which
+/// only their phone holds; `number` is the short reference read out to them.
+model Order {
+  id              String      @id @default(cuid())
+  number          Int         @unique @default(autoincrement())
+  token           String      @unique
+  name            String
+  phone           String
+  fulfilment      String      // "room" | "table" | "pickup" | "delivery"
+  // Room number, table or spot, or the delivery address; null for pickup.
+  location        String?
+  notes           String?
+  payment         String      // "mpesa" | "on_delivery" | "room_bill"
+  paymentStatus   String      @default("unpaid") // "unpaid" | "pending" | "paid" | "failed"
+  status          String      @default("received") // "received" | "preparing" | "ready" | "on_the_way" | "completed" | "cancelled"
+  subtotal        Int
+  deliveryFee     Int         @default(0)
+  total           Int
+  mpesaCheckoutId String?     @unique
+  mpesaReceipt    String?
+  mpesaMessage    String?
+  // Rewards: the guest's account when they were signed in, points they spent
+  // (worth `discount` KSh, already taken off `total`) and points earned on completion.
+  loyaltyAccountId String?
+  loyaltyAccount   LoyaltyAccount? @relation(fields: [loyaltyAccountId], references: [id], onDelete: SetNull)
+  pointsRedeemed   Int         @default(0)
+  discount         Int         @default(0)
+  pointsEarned     Int         @default(0)
+  items           OrderItem[]
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([loyaltyAccountId])
+}
+
+/// A line of an order. Name and price are copied from the menu when ordered,
+/// so later menu edits never change what the guest was charged.
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  dishId    String?
+  name      String
+  unitPrice Int
+  quantity  Int
+  note      String?
+
+  @@index([orderId])
+}
+
+/// A guest's Hideaway Rewards account (src/lib/loyalty.ts), opened by proving
+/// they own the email address. `points` is the balance; LoyaltyEntry is the history.
+model LoyaltyAccount {
+  id        String           @id @default(cuid())
+  email     String           @unique
+  points    Int              @default(0)
+  entries   LoyaltyEntry[]
+  sessions  LoyaltySession[]
+  orders    Order[]
+  createdAt DateTime         @default(now())
+}
+
+/// One change to a balance: earned on a completed order, spent at checkout, or refunded on cancellation.
+model LoyaltyEntry {
+  id        String         @id @default(cuid())
+  accountId String
+  account   LoyaltyAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  orderId   String?
+  points    Int            // positive to earn or refund, negative to spend
+  reason    String         // "earned" | "redeemed" | "refunded" | "adjusted"
+  createdAt DateTime       @default(now())
+
+  @@index([accountId, createdAt])
+}
+
+/// A six-digit sign-in code emailed to a guest. Only a hash is stored; it
+/// lasts ten minutes and allows five tries.
+model LoyaltyCode {
+  id        String   @id @default(cuid())
+  email     String
+  codeHash  String
+  attempts  Int      @default(0)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email, createdAt])
+}
+
+/// A signed-in app. The app holds the token; only its hash is stored.
+model LoyaltySession {
+  id         String         @id @default(cuid())
+  tokenHash  String         @unique
+  accountId  String
+  account    LoyaltyAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  createdAt  DateTime       @default(now())
+  lastUsedAt DateTime       @default(now())
+
+  @@index([accountId])
+}
