@@ -76,6 +76,19 @@ const nextConfig: NextConfig = {
 				headers: securityHeaders,
 			},
 			{
+				// The Hideaway mobile app's API. Native apps don't need CORS, but the app's
+				// web build (and its dev preview on the LAN) does. Any origin is safe: these
+				// routes use no cookies, and private data needs the order's or Rewards
+				// token in the Authorization header.
+				source: "/api/app/:path*",
+				headers: [
+					{ key: "Access-Control-Allow-Origin", value: "*" },
+					{ key: "Access-Control-Allow-Methods", value: "GET, POST, OPTIONS" },
+					{ key: "Access-Control-Allow-Headers", value: "Authorization, Content-Type" },
+					{ key: "Access-Control-Max-Age", value: "86400" },
+				],
+			},
+			{
 				// The installable-app service worker must never be served stale, or
 				// a fix to it could take days to reach installed copies.
 				source: "/sw.js",
