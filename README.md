@@ -43,6 +43,35 @@ npm run build   # needs DATABASE_URL / DIRECT_URL
 
 The same lint, type and test checks run in GitHub Actions on every push (`.github/workflows/ci.yml`).
 
+### Food & drinks app API
+
+The Hideaway mobile app (separate project, `hideaway-app`) reads the menu and places orders through `/api/app/*`:
+
+- `GET /api/app/menu`: published menu, featured (signature) dishes, ways to receive and pay
+- `POST /api/app/orders`: place an order (prices come from the database, never the app)
+- `GET /api/app/orders/:id`: progress, for the phone holding the order's token
+- `POST /api/app/orders/:id/pay`: resend the M-Pesa prompt
+- `POST /api/app/mpesa/callback/:secret`: Safaricom's payment result
+
+Staff work orders at `/admin/orders`, which refreshes itself and chimes for new orders. Rules live in `src/lib/order-rules.ts`, M-Pesa in `src/lib/mpesa.ts`.
+
+Environment variables (M-Pesa is hidden in the app until all of the required ones are set):
+
+| Variable | |
+| --- | --- |
+| `MPESA_ENV` | `sandbox` (default) or `production` |
+| `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET` | From the Daraja app at developer.safaricom.co.ke |
+| `MPESA_SHORTCODE` | Paybill number, or for a Till the store (head office) number |
+| `MPESA_PASSKEY` | Lipa na M-Pesa Online passkey from Safaricom |
+| `MPESA_TILL_NUMBER` | Only for a Till (Buy Goods) |
+| `MPESA_CALLBACK_SECRET` | A long random string; makes the callback URL unguessable |
+| `SITE_URL` | Public https address of the site, e.g. `https://www.thehideawayresortandspaintercontinental.com` |
+| `ORDER_DELIVERY_FEE` | Optional, KSh, default 300 |
+| `RESEND_API_KEY` | From resend.com; sends Rewards sign-in codes |
+| `EMAIL_FROM` | Sender on a domain verified in Resend, e.g. `The Hideaway <rewards@thehideawayresortandspaintercontinental.com>` |
+
+**Hideaway Rewards** (`src/lib/loyalty.ts`, rates in `src/lib/loyalty-rules.ts`): guests sign in with an emailed six-digit code (10 minutes, 5 tries, 5 codes an hour). They earn 1 point per KSh 100 of food and drinks when staff mark an order **Completed**, and spend points in blocks of 100 (1 point = KSh 1). Points spent on an order that is then cancelled are returned. Without Resend set up, Rewards is off in production; in development the code is written to the server log. Routes: `POST /api/app/rewards/start`, `POST /api/app/rewards/verify`, `GET /api/app/rewards`, `POST /api/app/rewards/signout`.
+
 ### Database changes
 
 Schema changes ship as Prisma migrations in `prisma/migrations`. `.env.local` points at a separate development database, so `npm run dev` and `npm run db:migrate` can't touch live data. Apply migrations to production, using `.env.prod`, **before** deploying code that depends on them:
