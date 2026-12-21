@@ -74,7 +74,9 @@ Environment variables (M-Pesa is hidden in the app until all of the required one
 
 ### Database changes
 
-Schema changes ship as Prisma migrations in `prisma/migrations`. `.env.local` points at a separate development database, so `npm run dev` and `npm run db:migrate` can't touch live data. Apply migrations to production, using `.env.prod`, **before** deploying code that depends on them:
+Schema changes ship as Prisma migrations in `prisma/migrations`. `.env.local` currently points at the **production** database too, so `npm run dev` reads and writes live data. Apply migrations to production, using `.env.prod`, **before** deploying code that depends on them:
+
+`npm run db:migrate` (`prisma migrate dev`) can offer to reset the database, deleting all its data, so `scripts/guard-dev-database.mjs` refuses to run it when `.env.local` points at the same database as `.env.prod`. With both pointing at production (the free plan allows only two active Supabase projects), write migrations with `prisma migrate diff` and apply them with `npm run db:deploy`.
 
 ```bash
 npm run db:status   # production: see which migrations are pending

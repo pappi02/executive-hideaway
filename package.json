@@ -11,7 +11,7 @@
     "test": "tsx --test \"src/**/*.test.ts\"",
     "postinstall": "prisma generate",
     "db:generate": "prisma generate",
-    "db:migrate": "node --env-file=.env.local node_modules/prisma/build/index.js migrate dev",
+    "db:migrate": "node --env-file=.env.local scripts/guard-dev-database.mjs && node --env-file=.env.local node_modules/prisma/build/index.js migrate dev",
     "db:deploy": "node --env-file=.env.prod node_modules/prisma/build/index.js migrate deploy",
     "db:status": "node --env-file=.env.prod node_modules/prisma/build/index.js migrate status",
     "db:seed": "tsx prisma/seed.ts",
